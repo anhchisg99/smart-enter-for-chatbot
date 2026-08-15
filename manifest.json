@@ -8,7 +8,8 @@
       "matches": [
         "*://chatgpt.com/*",
         "*://chat.openai.com/*",
-        "*://gemini.google.com/*"
+        "*://gemini.google.com/*",
+        "*://chat.deepseek.com/*"
       ],
       "js": ["content.js"]
     }

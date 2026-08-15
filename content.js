@@ -1,12 +1,12 @@
 // --- 1. TẠO LOGO (ĐÈN BÁO TRẠNG THÁI FOCUS) ---
 const focusIndicator = document.createElement('div');
 focusIndicator.style.position = 'fixed';
-focusIndicator.style.top = '20px';
-focusIndicator.style.right = '20px';
-focusIndicator.style.width = '14px';
-focusIndicator.style.height = '14px';
+focusIndicator.style.top = '50px';
+focusIndicator.style.right = '50px';
+focusIndicator.style.width = '50px';
+focusIndicator.style.height = '20px';
 focusIndicator.style.backgroundColor = '#10a37f'; // Màu xanh lá cây
-focusIndicator.style.borderRadius = '50%';
+focusIndicator.style.borderRadius = '3px';
 focusIndicator.style.boxShadow = '0 0 10px rgba(16, 163, 127, 0.9)';
 focusIndicator.style.zIndex = '2147483647'; // Max z-index để luôn nổi lên trên mọi trang web
 focusIndicator.style.display = 'none'; // Mặc định ẩn
@@ -88,10 +88,3 @@ document.addEventListener('visibilitychange', () => {
     }
 });
 
-// YÊU CẦU 5: Chuyển qua cửa sổ ứng dụng khác (Zalo, Word, v.v.) -> unfocus
-window.addEventListener('blur', () => {
-    if (document.activeElement) {
-        document.activeElement.blur();
-        updateIndicator();
-    }
-});
