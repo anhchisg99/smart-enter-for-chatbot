@@ -1,28 +1,6 @@
-// --- 1. TẠO LOGO (ĐÈN BÁO TRẠNG THÁI FOCUS) ---
-const focusIndicator = document.createElement('div');
-focusIndicator.style.position = 'fixed';
-focusIndicator.style.top = '50px';
-focusIndicator.style.right = '50px';
-focusIndicator.style.width = '50px';
-focusIndicator.style.height = '20px';
-focusIndicator.style.backgroundColor = '#10a37f'; // Màu xanh lá cây
-focusIndicator.style.borderRadius = '3px';
-focusIndicator.style.boxShadow = '0 0 10px rgba(16, 163, 127, 0.9)';
-focusIndicator.style.zIndex = '2147483647'; // Max z-index để luôn nổi lên trên mọi trang web
-focusIndicator.style.display = 'none'; // Mặc định ẩn
-focusIndicator.style.pointerEvents = 'none'; // Cho phép click chuột xuyên qua logo
+// --- 1 & 2. HÀM KIỂM TRA TRẠNG THÁI FOCUS VÀ TẠO VẦNG SÁNG ---
+let lastHighlightedElement = null; // Biến lưu lại thẻ đang có vầng sáng
 
-// Chèn logo vào trang (đợi body load xong nếu cần)
-function injectIndicator() {
-    if (document.body) {
-        document.body.appendChild(focusIndicator);
-    } else {
-        setTimeout(injectIndicator, 100);
-    }
-}
-injectIndicator();
-
-// --- 2. HÀM KIỂM TRA TRẠNG THÁI FOCUS ---
 function isInputFocused() {
     const activeEl = document.activeElement;
     if (!activeEl) return false;
@@ -34,12 +12,29 @@ function isInputFocused() {
     return isInputOrTextarea || isContentEditable;
 }
 
-// Bật/tắt logo màu xanh
+// Bật/tắt vầng sáng quanh ô input
 function updateIndicator() {
+    // Xóa vầng sáng ở ô input trước đó (nếu có) khi người dùng unfocus
+    if (lastHighlightedElement) {
+        lastHighlightedElement.style.boxShadow = '';
+        lastHighlightedElement.style.transition = '';
+        lastHighlightedElement = null;
+    }
+
     if (isInputFocused()) {
-        focusIndicator.style.display = 'block';
-    } else {
-        focusIndicator.style.display = 'none';
+        const activeEl = document.activeElement;
+        
+        // Thêm vầng sáng màu xanh lá cây bao quanh ô input
+        activeEl.style.boxShadow = '0 0 15px 2px rgba(16, 163, 127, 0.7)';
+        activeEl.style.transition = 'box-shadow 0.2s ease-in-out';
+        activeEl.style.outline = 'none'; // Ẩn viền mặc định của trình duyệt để vầng sáng hiển thị đẹp hơn
+        
+        // (Tùy chọn) Bo góc nhẹ nếu element chưa có border-radius
+        if (window.getComputedStyle(activeEl).borderRadius === '0px') {
+            activeEl.style.borderRadius = '8px';
+        }
+        
+        lastHighlightedElement = activeEl; // Lưu lại để xóa khi unfocus
     }
 }
 
@@ -52,26 +47,34 @@ updateIndicator();
 
 
 // --- 3. LOGIC XỬ LÝ PHÍM ENTER ---
-function simulateKeyPress(key) {
-    const options = { key: key, code: 'Key' + key.toUpperCase(), bubbles: true, cancelable: true };
-    document.dispatchEvent(new KeyboardEvent('keydown', options));
-    document.dispatchEvent(new KeyboardEvent('keypress', options));
-    document.dispatchEvent(new KeyboardEvent('keyup', options));
+// Hàm tìm và focus trực tiếp vào ô nhập liệu chính của trang
+function focusMainInput() {
+    // Ưu tiên tìm selector đặc thù của Gemini (thường là thẻ div contenteditable bên trong rich-textarea)
+    // Sau đó lùi về tìm textarea hoặc input phổ thông nếu không phải Gemini
+    const chatInput = document.querySelector('rich-textarea div[contenteditable="true"]') || 
+                      document.querySelector('textarea') || 
+                      document.querySelector('div[contenteditable="true"]') || 
+                      document.querySelector('input[type="text"]');
+    
+    if (chatInput) {
+        chatInput.focus();
+        // Cuộn trang tới đúng vị trí ô chat (nếu cần)
+        chatInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
 }
 
 document.addEventListener('keydown', function(event) {
     if (event.key === 'Enter' && !event.shiftKey) { 
         if (!isInputFocused()) {
-            // YÊU CẦU 1: Đang KHÔNG focus -> giả lập nhấn 'g' rồi 'i'
+            // YÊU CẦU 1: Đang KHÔNG focus -> Focus trực tiếp bằng DOM thay vì giả lập phím
             event.preventDefault(); 
-            simulateKeyPress('g');
-            simulateKeyPress('i');
+            focusMainInput();
         } else {
             // YÊU CẦU 2 & 3: Đang focus -> Gửi bình thường, sau đó unfocus input
             setTimeout(() => {
                 if (document.activeElement) {
                     document.activeElement.blur();
-                    updateIndicator(); // Tắt logo ngay lập tức
+                    updateIndicator(); // Tắt vầng sáng ngay lập tức
                 }
             }, 50); 
         }
@@ -84,7 +87,6 @@ document.addEventListener('keydown', function(event) {
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && document.activeElement) {
         document.activeElement.blur();
-        updateIndicator();
+        updateIndicator(); // Tắt vầng sáng khi chuyển tab
     }
 });
-
