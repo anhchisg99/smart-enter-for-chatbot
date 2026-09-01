@@ -1,40 +1,68 @@
-// --- 1 & 2. HÀM KIỂM TRA TRẠNG THÁI FOCUS VÀ TẠO VẦNG SÁNG ---
-let lastHighlightedElement = null; // Biến lưu lại thẻ đang có vầng sáng
+// --- 1. THÊM GIAO DIỆN VẦNG SÁNG (NEON GRADIENT GLOW) BẰNG CSS ---
+const style = document.createElement('style');
+style.innerHTML = `
+    .custom-gemini-glow {
+        outline: none !important;
+        /* Hiệu ứng Glow Đa Sắc (Gradient) mô phỏng ảnh mẫu:
+           1. Viền sáng mỏng sát mép tạo độ sắc nét
+           2. Vầng sáng Hồng (Magenta) mạnh lệch sang TRÁI
+           3. Vầng sáng Xanh (Blue) mạnh lệch sang PHẢI
+           4. Vầng sáng Tím (Purple) mờ trung hòa ở GIỮA */
+        box-shadow: 
+            0 0 0 1px rgba(255, 255, 255, 0.1),
+            -45px 0 55px -15px rgba(255, 0, 128, 0.75), 
+            45px 0 55px -15px rgba(0, 119, 255, 0.75),
+            0 0 45px 5px rgba(116, 0, 255, 0.35) !important;
+        
+        transition: box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                    border-radius 0.3s ease !important;
+        z-index: 10 !important;
+        
+        /* Đảm bảo khung chat có màu nền đục để ánh sáng không hắt ngược vào trong chữ */
+        background-color: var(--gem-sys-color--surface, #1e1f20) !important;
+    }
+    
+    /* Ép bo góc tròn mạnh (hình viên thuốc/pill-shape) */
+    .custom-gemini-glow-radius {
+        border-radius: 40px !important;
+    }
+`;
+document.head.appendChild(style);
+
+// --- 2. HÀM KIỂM TRA FOCUS VÀ BẬT TẮT VẦNG SÁNG ---
+let lastHighlightedElement = null;
 
 function isInputFocused() {
     const activeEl = document.activeElement;
     if (!activeEl) return false;
     
+    // Kiểm tra thẻ div có thuộc tính contenteditable="true" (theo chuẩn HTML của Gemini)
+    const isContentEditable = activeEl.isContentEditable === "true" || activeEl.isContentEditable === true;
     const tag = activeEl.tagName.toLowerCase();
     const isInputOrTextarea = tag === 'input' || tag === 'textarea';
-    const isContentEditable = activeEl.isContentEditable === "true" || activeEl.isContentEditable === true;
     
     return isInputOrTextarea || isContentEditable;
 }
 
-// Bật/tắt vầng sáng quanh ô input
 function updateIndicator() {
-    // Xóa vầng sáng ở ô input trước đó (nếu có) khi người dùng unfocus
+    // Xóa class vầng sáng ở phần tử cũ khi unfocus
     if (lastHighlightedElement) {
-        lastHighlightedElement.style.boxShadow = '';
-        lastHighlightedElement.style.transition = '';
+        lastHighlightedElement.classList.remove('custom-gemini-glow', 'custom-gemini-glow-radius');
         lastHighlightedElement = null;
     }
 
     if (isInputFocused()) {
         const activeEl = document.activeElement;
         
-        // Thêm vầng sáng màu xanh lá cây bao quanh ô input
-        activeEl.style.boxShadow = '0 0 15px 2px rgba(16, 163, 127, 0.7)';
-        activeEl.style.transition = 'box-shadow 0.2s ease-in-out';
-        activeEl.style.outline = 'none'; // Ẩn viền mặc định của trình duyệt để vầng sáng hiển thị đẹp hơn
+        // TỐI ƯU CỰC KỲ QUAN TRỌNG: 
+        // Tìm thẻ div ngoài cùng class="text-input-field" để vầng sáng ôm trọn cả nút [+] và nút [Mic]
+        let glowTarget = activeEl.closest('.text-input-field') || activeEl.closest('rich-textarea') || activeEl;
         
-        // (Tùy chọn) Bo góc nhẹ nếu element chưa có border-radius
-        if (window.getComputedStyle(activeEl).borderRadius === '0px') {
-            activeEl.style.borderRadius = '8px';
-        }
+        // Thêm vầng sáng Neon
+        glowTarget.classList.add('custom-gemini-glow');
+        glowTarget.classList.add('custom-gemini-glow-radius');
         
-        lastHighlightedElement = activeEl; // Lưu lại để xóa khi unfocus
+        lastHighlightedElement = glowTarget;
     }
 }
 
@@ -42,23 +70,19 @@ function updateIndicator() {
 document.addEventListener('focusin', updateIndicator);
 document.addEventListener('focusout', updateIndicator);
 
-// Gọi lần đầu để kiểm tra luôn khi vừa load trang
+// Gọi lần đầu khi vừa load trang
 updateIndicator();
 
 
 // --- 3. LOGIC XỬ LÝ PHÍM ENTER ---
-// Hàm tìm và focus trực tiếp vào ô nhập liệu chính của trang
 function focusMainInput() {
-    // Ưu tiên tìm selector đặc thù của Gemini (thường là thẻ div contenteditable bên trong rich-textarea)
-    // Sau đó lùi về tìm textarea hoặc input phổ thông nếu không phải Gemini
-    const chatInput = document.querySelector('rich-textarea div[contenteditable="true"]') || 
-                      document.querySelector('textarea') || 
-                      document.querySelector('div[contenteditable="true"]') || 
-                      document.querySelector('input[type="text"]');
+    // Tối ưu selector chính xác theo HTML: thẻ div có class .ql-editor
+    const chatInput = document.querySelector('.ql-editor[contenteditable="true"]') || 
+                      document.querySelector('rich-textarea div[contenteditable="true"]') || 
+                      document.querySelector('textarea');
     
     if (chatInput) {
         chatInput.focus();
-        // Cuộn trang tới đúng vị trí ô chat (nếu cần)
         chatInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 }
@@ -66,15 +90,13 @@ function focusMainInput() {
 document.addEventListener('keydown', function(event) {
     if (event.key === 'Enter' && !event.shiftKey) { 
         if (!isInputFocused()) {
-            // YÊU CẦU 1: Đang KHÔNG focus -> Focus trực tiếp bằng DOM thay vì giả lập phím
             event.preventDefault(); 
             focusMainInput();
         } else {
-            // YÊU CẦU 2 & 3: Đang focus -> Gửi bình thường, sau đó unfocus input
             setTimeout(() => {
                 if (document.activeElement) {
                     document.activeElement.blur();
-                    updateIndicator(); // Tắt vầng sáng ngay lập tức
+                    updateIndicator(); // Tắt vầng sáng
                 }
             }, 50); 
         }
@@ -82,11 +104,10 @@ document.addEventListener('keydown', function(event) {
 }, { capture: true });
 
 
-// --- 4. CÁC YÊU CẦU UNFOCUS KHÁC ---
-// YÊU CẦU 4: Chuyển tab trên trình duyệt -> unfocus
+// --- 4. XỬ LÝ KHI CHUYỂN TAB ---
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && document.activeElement) {
         document.activeElement.blur();
-        updateIndicator(); // Tắt vầng sáng khi chuyển tab
+        updateIndicator();
     }
 });
