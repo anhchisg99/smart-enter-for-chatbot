@@ -2,11 +2,11 @@
 // AI FOCUS INDICATOR - HỖ TRỢ GEMINI, DEEPSEEK & CHATGPT
 // =====================================================
 
-// --- 1. THÊM CSS GIAO DIỆN CHO CẢ 2 NỀN TẢNG ---
+// --- 1. THÊM CSS GIAO DIỆN CHO CÁC NỀN TẢNG ---
 const styleElement = document.createElement('style');
 styleElement.textContent = `
     /* =========================================
-       CSS CHO GEMINI (Giữ nguyên)
+       CSS CHO GEMINI
        ========================================= */
     .custom-gemini-glow {
         outline: none !important;
@@ -25,16 +25,15 @@ styleElement.textContent = `
     }
 
     /* =========================================
-       CSS CHO DEEPSEEK (Apple Siri Blue Glow)
+       CSS CHO DEEPSEEK
        ========================================= */
-    /* Keyframe animation cho glow pulse effect màu Xanh Blue/Cyan */
     @keyframes deepseek-glow-pulse {
         0%, 100% {
             box-shadow: 
-                0 0 0 1px rgba(255, 255, 255, 0.3),       /* Viền trắng mờ sát mép */
-                0 0 15px 3px rgba(100, 180, 255, 0.6),    /* Vầng sáng cyan gần */
-                0 0 40px 10px rgba(40, 120, 255, 0.3),    /* Vầng sáng xanh dương lan tỏa */
-                inset 0 0 12px rgba(100, 180, 255, 0.15); /* Hắt sáng nhẹ vào trong */
+                0 0 0 1px rgba(255, 255, 255, 0.3),
+                0 0 15px 3px rgba(100, 180, 255, 0.6),
+                0 0 40px 10px rgba(40, 120, 255, 0.3),
+                inset 0 0 12px rgba(100, 180, 255, 0.15);
         }
         50% {
             box-shadow: 
@@ -45,7 +44,6 @@ styleElement.textContent = `
         }
     }
 
-    /* Glow focused state */
     .deepseek--focused {
         outline: none !important;
         border: none !important;
@@ -56,19 +54,56 @@ styleElement.textContent = `
             inset 0 0 12px rgba(100, 180, 255, 0.15) !important;
         animation: deepseek-glow-pulse 3s ease-in-out infinite;
         transition: box-shadow 0.3s ease, border-radius 0.3s ease, background-color 0.3s ease !important;
-        border-radius: 40px !important; /* Bo góc viên thuốc (pill shape) */
-        background-color: rgba(20, 30, 45, 0.85) !important; /* Nền xanh đen mờ */
-        backdrop-filter: blur(8px) !important; /* Hiệu ứng kính (glassmorphism) */
+        border-radius: 40px !important;
+        background-color: rgba(20, 30, 45, 0.85) !important;
+        backdrop-filter: blur(8px) !important;
         z-index: 10 !important;
     }
 
-    /* Glow blur state */
     .deepseek--blur {
         outline: none !important;
         box-shadow: none !important;
         animation: none !important;
         border-radius: 40px !important; 
         transition: box-shadow 0.3s ease, background-color 0.3s ease !important;
+    }
+
+    /* =========================================
+       CSS CHO CHATGPT (Viền đa sắc - Google/Siri Style)
+       ========================================= */
+    .chatgpt-focus-glow {
+        position: relative !important;
+        z-index: 10 !important;
+        /* QUAN TRỌNG: Ghi đè overflow-clip của ChatGPT để glow có thể tràn ra ngoài */
+        overflow: visible !important; 
+    }
+
+    /* Lớp 1: Viền sắc nét bằng gradient (Dùng mask để đục lỗ rỗng ở giữa) */
+    .chatgpt-focus-glow::after {
+        content: '';
+        position: absolute;
+        inset: -1.5px; /* Phóng to ra ngoài container 1.5px */
+        border-radius: 30px !important; /* Bo góc lớn hơn 28px của container */
+        padding: 1.5px; /* Bề dày của viền */
+        background: linear-gradient(90deg, #4285f4 0%, #9b72cb 25%, #ea4335 50%, #fbbc04 75%, #34a853 100%);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 50; /* Nằm đè lên viền gốc */
+    }
+
+    /* Lớp 2: Hiệu ứng tỏa sáng (Glow) mờ ảo phía sau */
+    .chatgpt-focus-glow::before {
+        content: '';
+        position: absolute;
+        inset: -1px;
+        border-radius: 30px !important;
+        background: linear-gradient(90deg, #4285f4 0%, #9b72cb 25%, #ea4335 50%, #fbbc04 75%, #34a853 100%);
+        filter: blur(5px); /* Làm mờ tạo ánh sáng glow */
+        opacity: 0.55;
+        z-index: -1; /* Ẩn dưới container */
+        pointer-events: none;
     }
 `;
 document.head.appendChild(styleElement);
@@ -88,14 +123,14 @@ function isInputFocused() {
 }
 
 function updateIndicator() {
-    // Xóa tất cả các class vầng sáng ở phần tử cũ
+    // Gỡ class highlight hiện tại
     if (currentFocusedContainer) {
         currentFocusedContainer.classList.remove(
             'custom-gemini-glow', 'custom-gemini-glow-radius',
-            'deepseek--focused', 'deepseek--blur'
+            'deepseek--focused', 'deepseek--blur',
+            'chatgpt-focus-glow' 
         );
         
-        // Thêm trạng thái blur cho form DeepSeek
         if (window.location.hostname.includes('deepseek')) {
              currentFocusedContainer.classList.add('deepseek--blur');
         }
@@ -107,7 +142,6 @@ function updateIndicator() {
         const hostname = window.location.hostname;
         let glowTarget;
 
-        // PHÂN LOẠI: DEEPSEEK
         if (hostname.includes('deepseek') || activeEl.classList.contains('ds-scroll-area')) {
             glowTarget = activeEl.closest('._020ab5b');
             if (!glowTarget) {
@@ -117,9 +151,15 @@ function updateIndicator() {
             glowTarget.classList.remove('deepseek--blur');
             glowTarget.classList.add('deepseek--focused');
         } 
-        // PHÂN LOẠI: GEMINI & CHATGPT
+        else if (hostname.includes('chatgpt.com') || hostname.includes('openai.com')) {
+            // Tìm container ngoài cùng có thuộc tính data-composer-surface
+            glowTarget = activeEl.closest('[data-composer-surface="true"]');
+            if (glowTarget) {
+                glowTarget.classList.add('chatgpt-focus-glow');
+            }
+        } 
         else {
-            glowTarget = activeEl.closest('.text-input-field') || activeEl.closest('rich-textarea') || activeEl.closest('#prompt-textarea') || activeEl;
+            glowTarget = activeEl.closest('.text-input-field') || activeEl.closest('rich-textarea') || activeEl;
             glowTarget.classList.add('custom-gemini-glow', 'custom-gemini-glow-radius');
         }
         
@@ -127,14 +167,15 @@ function updateIndicator() {
     }
 }
 
+// Bắt nhiều sự kiện để đảm bảo highlight nhận diện kịp thời khi focus
 document.addEventListener('focusin', updateIndicator);
 document.addEventListener('focusout', updateIndicator);
 document.addEventListener('click', () => setTimeout(updateIndicator, 50));
+document.addEventListener('input', () => setTimeout(updateIndicator, 50));
 setTimeout(updateIndicator, 1000);
 updateIndicator();
 
-
-// --- 3. LOGIC XỬ LÝ PHÍM ENTER ---
+// --- 3. LOGIC XỬ LÝ PHÍM ENTER VÀ FOCUS ---
 function focusMainInput() {
     const hostname = window.location.hostname;
     let chatInput;
@@ -145,7 +186,6 @@ function focusMainInput() {
                     document.querySelector('textarea[placeholder*="Message"]') ||
                     document.querySelector('textarea');
     } else if (hostname.includes('chatgpt.com') || hostname.includes('openai.com')) {
-        // Selector dành riêng cho ChatGPT
         chatInput = document.getElementById('prompt-textarea');
     } else {
         chatInput = document.querySelector('.ql-editor[contenteditable="true"]') || 
@@ -156,18 +196,15 @@ function focusMainInput() {
     if (chatInput) {
         chatInput.focus();
         
-        // Đưa con trỏ xuống cuối văn bản cho textarea
         if (chatInput.tagName.toLowerCase() === 'textarea') {
             const val = chatInput.value;
             chatInput.value = '';
             chatInput.value = val;
-        } 
-        // Đưa con trỏ xuống cuối văn bản cho thẻ contenteditable (ChatGPT/Gemini)
-        else if (chatInput.isContentEditable) {
+        } else if (chatInput.isContentEditable) {
             const range = document.createRange();
             const sel = window.getSelection();
             range.selectNodeContents(chatInput);
-            range.collapse(false); // false = Đưa về cuối
+            range.collapse(false);
             sel.removeAllRanges();
             sel.addRange(range);
         }
@@ -182,7 +219,7 @@ document.addEventListener('keydown', function(event) {
             event.preventDefault(); 
             focusMainInput();
         } else {
-            // Khi đang focus rồi mà nhấn Enter thì thả focus (gửi tin nhắn)
+            // Khi nhấn Enter để gửi -> Lấy focus ra để tắt highlight
             setTimeout(() => {
                 if (document.activeElement) {
                     document.activeElement.blur();
@@ -192,7 +229,6 @@ document.addEventListener('keydown', function(event) {
         }
     }
 }, { capture: true });
-
 
 // --- 4. XỬ LÝ KHI CHUYỂN TAB ---
 document.addEventListener('visibilitychange', () => {
