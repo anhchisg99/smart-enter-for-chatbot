@@ -1,5 +1,5 @@
 // =====================================================
-// AI FOCUS INDICATOR - HỖ TRỢ GEMINI & DEEPSEEK
+// AI FOCUS INDICATOR - HỖ TRỢ GEMINI, DEEPSEEK & CHATGPT
 // =====================================================
 
 // --- 1. THÊM CSS GIAO DIỆN CHO CẢ 2 NỀN TẢNG ---
@@ -109,22 +109,17 @@ function updateIndicator() {
 
         // PHÂN LOẠI: DEEPSEEK
         if (hostname.includes('deepseek') || activeEl.classList.contains('ds-scroll-area')) {
-            
-            // Ưu tiên 1: Lấy chính xác div _020ab5b
             glowTarget = activeEl.closest('._020ab5b');
-
-            // Ưu tiên 2: Fallback (dự phòng)
             if (!glowTarget) {
                 glowTarget = activeEl.closest('div:has(> .ec4f5d61)') || 
                              (activeEl.parentElement ? activeEl.parentElement.parentElement : activeEl);
             }
-            
             glowTarget.classList.remove('deepseek--blur');
             glowTarget.classList.add('deepseek--focused');
         } 
-        // PHÂN LOẠI: GEMINI (Giữ nguyên không thay đổi)
+        // PHÂN LOẠI: GEMINI & CHATGPT
         else {
-            glowTarget = activeEl.closest('.text-input-field') || activeEl.closest('rich-textarea') || activeEl;
+            glowTarget = activeEl.closest('.text-input-field') || activeEl.closest('rich-textarea') || activeEl.closest('#prompt-textarea') || activeEl;
             glowTarget.classList.add('custom-gemini-glow', 'custom-gemini-glow-radius');
         }
         
@@ -132,12 +127,9 @@ function updateIndicator() {
     }
 }
 
-// Lắng nghe sự kiện click/chọn vào ô input trên toàn bộ trang web
 document.addEventListener('focusin', updateIndicator);
 document.addEventListener('focusout', updateIndicator);
 document.addEventListener('click', () => setTimeout(updateIndicator, 50));
-
-// Gọi lần đầu khi vừa load trang
 setTimeout(updateIndicator, 1000);
 updateIndicator();
 
@@ -152,6 +144,9 @@ function focusMainInput() {
                     document.querySelector('textarea[placeholder*="Ask"]') ||
                     document.querySelector('textarea[placeholder*="Message"]') ||
                     document.querySelector('textarea');
+    } else if (hostname.includes('chatgpt.com') || hostname.includes('openai.com')) {
+        // Selector dành riêng cho ChatGPT
+        chatInput = document.getElementById('prompt-textarea');
     } else {
         chatInput = document.querySelector('.ql-editor[contenteditable="true"]') || 
                     document.querySelector('rich-textarea div[contenteditable="true"]') || 
@@ -166,6 +161,15 @@ function focusMainInput() {
             const val = chatInput.value;
             chatInput.value = '';
             chatInput.value = val;
+        } 
+        // Đưa con trỏ xuống cuối văn bản cho thẻ contenteditable (ChatGPT/Gemini)
+        else if (chatInput.isContentEditable) {
+            const range = document.createRange();
+            const sel = window.getSelection();
+            range.selectNodeContents(chatInput);
+            range.collapse(false); // false = Đưa về cuối
+            sel.removeAllRanges();
+            sel.addRange(range);
         }
         
         chatInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -178,6 +182,7 @@ document.addEventListener('keydown', function(event) {
             event.preventDefault(); 
             focusMainInput();
         } else {
+            // Khi đang focus rồi mà nhấn Enter thì thả focus (gửi tin nhắn)
             setTimeout(() => {
                 if (document.activeElement) {
                     document.activeElement.blur();
