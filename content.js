@@ -74,35 +74,32 @@ styleElement.textContent = `
     .chatgpt-focus-glow {
         position: relative !important;
         z-index: 10 !important;
-        /* QUAN TRỌNG: Ghi đè overflow-clip của ChatGPT để glow có thể tràn ra ngoài */
         overflow: visible !important; 
     }
 
-    /* Lớp 1: Viền sắc nét bằng gradient (Dùng mask để đục lỗ rỗng ở giữa) */
     .chatgpt-focus-glow::after {
         content: '';
         position: absolute;
-        inset: -1.5px; /* Phóng to ra ngoài container 1.5px */
-        border-radius: 30px !important; /* Bo góc lớn hơn 28px của container */
-        padding: 1.5px; /* Bề dày của viền */
+        inset: -1.5px;
+        border-radius: 30px !important;
+        padding: 1.5px;
         background: linear-gradient(90deg, #4285f4 0%, #9b72cb 25%, #ea4335 50%, #fbbc04 75%, #34a853 100%);
         -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
         -webkit-mask-composite: xor;
         mask-composite: exclude;
         pointer-events: none;
-        z-index: 50; /* Nằm đè lên viền gốc */
+        z-index: 50;
     }
 
-    /* Lớp 2: Hiệu ứng tỏa sáng (Glow) mờ ảo phía sau */
     .chatgpt-focus-glow::before {
         content: '';
         position: absolute;
         inset: -1px;
         border-radius: 30px !important;
         background: linear-gradient(90deg, #4285f4 0%, #9b72cb 25%, #ea4335 50%, #fbbc04 75%, #34a853 100%);
-        filter: blur(5px); /* Làm mờ tạo ánh sáng glow */
+        filter: blur(5px);
         opacity: 0.55;
-        z-index: -1; /* Ẩn dưới container */
+        z-index: -1;
         pointer-events: none;
     }
 `;
@@ -123,7 +120,6 @@ function isInputFocused() {
 }
 
 function updateIndicator() {
-    // Gỡ class highlight hiện tại
     if (currentFocusedContainer) {
         currentFocusedContainer.classList.remove(
             'custom-gemini-glow', 'custom-gemini-glow-radius',
@@ -148,26 +144,33 @@ function updateIndicator() {
                 glowTarget = activeEl.closest('div:has(> .ec4f5d61)') || 
                              (activeEl.parentElement ? activeEl.parentElement.parentElement : activeEl);
             }
-            glowTarget.classList.remove('deepseek--blur');
-            glowTarget.classList.add('deepseek--focused');
+            if (glowTarget) {
+                glowTarget.classList.remove('deepseek--blur');
+                glowTarget.classList.add('deepseek--focused');
+            }
         } 
         else if (hostname.includes('chatgpt.com') || hostname.includes('openai.com')) {
-            // Tìm container ngoài cùng có thuộc tính data-composer-surface
-            glowTarget = activeEl.closest('[data-composer-surface="true"]');
+            // CẬP NHẬT: Hỗ trợ cả container cũ và ComposerLayoutFooter mới của ChatGPT
+            glowTarget = activeEl.closest('[data-composer-surface="true"]') || 
+                         activeEl.closest('[data-composer-footer-responsive]') || 
+                         activeEl.closest('[class*="ComposerLayoutFooter-"]') ||
+                         activeEl.closest('form') ||
+                         activeEl.closest('[data-composer-input]');
             if (glowTarget) {
                 glowTarget.classList.add('chatgpt-focus-glow');
             }
         } 
         else {
             glowTarget = activeEl.closest('.text-input-field') || activeEl.closest('rich-textarea') || activeEl;
-            glowTarget.classList.add('custom-gemini-glow', 'custom-gemini-glow-radius');
+            if (glowTarget) {
+                glowTarget.classList.add('custom-gemini-glow', 'custom-gemini-glow-radius');
+            }
         }
         
         currentFocusedContainer = glowTarget;
     }
 }
 
-// Bắt nhiều sự kiện để đảm bảo highlight nhận diện kịp thời khi focus
 document.addEventListener('focusin', updateIndicator);
 document.addEventListener('focusout', updateIndicator);
 document.addEventListener('click', () => setTimeout(updateIndicator, 50));
@@ -186,7 +189,11 @@ function focusMainInput() {
                     document.querySelector('textarea[placeholder*="Message"]') ||
                     document.querySelector('textarea');
     } else if (hostname.includes('chatgpt.com') || hostname.includes('openai.com')) {
-        chatInput = document.getElementById('prompt-textarea');
+        // CẬP NHẬT: Tìm ProseMirror editor mới của ChatGPT
+        chatInput = document.querySelector('#prompt-textarea') ||
+                    document.querySelector('.ProseMirror[contenteditable="true"]') ||
+                    document.querySelector('[data-composer-input] [contenteditable="true"]') ||
+                    document.querySelector('div[contenteditable="true"][role="textbox"]');
     } else {
         chatInput = document.querySelector('.ql-editor[contenteditable="true"]') || 
                     document.querySelector('rich-textarea div[contenteditable="true"]') || 
@@ -210,6 +217,7 @@ function focusMainInput() {
         }
         
         chatInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(updateIndicator, 50);
     }
 }
 
@@ -219,7 +227,6 @@ document.addEventListener('keydown', function(event) {
             event.preventDefault(); 
             focusMainInput();
         } else {
-            // Khi nhấn Enter để gửi -> Lấy focus ra để tắt highlight
             setTimeout(() => {
                 if (document.activeElement) {
                     document.activeElement.blur();
