@@ -25,47 +25,57 @@ styleElement.textContent = `
     }
 
     /* =========================================
-       CSS CHO DEEPSEEK
+       CSS CHO DEEPSEEK (Phong cách VisionOS / Frosted Glass)
        ========================================= */
-    @keyframes deepseek-glow-pulse {
-        0%, 100% {
-            box-shadow: 
-                0 0 0 1px rgba(255, 255, 255, 0.3),
-                0 0 15px 3px rgba(100, 180, 255, 0.6),
-                0 0 40px 10px rgba(40, 120, 255, 0.3),
-                inset 0 0 12px rgba(100, 180, 255, 0.15);
-        }
-        50% {
-            box-shadow: 
-                0 0 0 1.2px rgba(255, 255, 255, 0.6),
-                0 0 25px 5px rgba(120, 200, 255, 0.8),
-                0 0 50px 15px rgba(60, 140, 255, 0.45),
-                inset 0 0 20px rgba(120, 200, 255, 0.25);
-        }
-    }
-
     .deepseek--focused {
         outline: none !important;
-        border: none !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.32) !important;
+        
+        background: linear-gradient(
+            180deg, 
+            rgba(12, 12, 14, 0.92) 0%, 
+            rgba(38, 36, 35, 0.82) 55%, 
+            rgba(95, 88, 82, 0.72) 100%
+        ) !important;
+        
+        backdrop-filter: blur(28px) saturate(140%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(140%) !important;
+        
         box-shadow: 
-            0 0 0 1px rgba(255, 255, 255, 0.3),
-            0 0 15px 3px rgba(100, 180, 255, 0.6),
-            0 0 40px 10px rgba(40, 120, 255, 0.3),
-            inset 0 0 12px rgba(100, 180, 255, 0.15) !important;
-        animation: deepseek-glow-pulse 3s ease-in-out infinite;
-        transition: box-shadow 0.3s ease, border-radius 0.3s ease, background-color 0.3s ease !important;
-        border-radius: 40px !important;
-        background-color: rgba(20, 30, 45, 0.85) !important;
-        backdrop-filter: blur(8px) !important;
+            0 22px 45px -10px rgba(0, 0, 0, 0.65),
+            0 4px 12px rgba(0, 0, 0, 0.4),
+            inset 0 8px 16px -4px rgba(0, 0, 0, 0.8),
+            inset 0 -10px 22px -4px rgba(255, 245, 230, 0.22),
+            inset 0 -1px 1px rgba(255, 255, 255, 0.35),
+            inset 35px 0 35px -20px rgba(255, 235, 200, 0.12) !important;
+            
+        border-radius: 36px !important;
+        transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
         z-index: 10 !important;
+    }
+
+    .deepseek--focused,
+    .deepseek--focused > div,
+    .deepseek--focused textarea {
+        background-color: transparent !important;
+    }
+
+    .deepseek--focused textarea,
+    .deepseek--focused input,
+    .deepseek--focused [contenteditable="true"] {
+        caret-color: #ffefc2 !important;
+        color: rgba(255, 255, 255, 0.95) !important;
+        text-shadow: 0 0 10px rgba(255, 239, 194, 0.25);
     }
 
     .deepseek--blur {
         outline: none !important;
         box-shadow: none !important;
         animation: none !important;
-        border-radius: 40px !important; 
-        transition: box-shadow 0.3s ease, background-color 0.3s ease !important;
+        border-radius: 36px !important; 
+        transition: all 0.3s ease !important;
     }
 
     /* =========================================
@@ -150,7 +160,6 @@ function updateIndicator() {
             }
         } 
         else if (hostname.includes('chatgpt.com') || hostname.includes('openai.com')) {
-            // CẬP NHẬT: Hỗ trợ cả container cũ và ComposerLayoutFooter mới của ChatGPT
             glowTarget = activeEl.closest('[data-composer-surface="true"]') || 
                          activeEl.closest('[data-composer-footer-responsive]') || 
                          activeEl.closest('[class*="ComposerLayoutFooter-"]') ||
@@ -189,7 +198,6 @@ function focusMainInput() {
                     document.querySelector('textarea[placeholder*="Message"]') ||
                     document.querySelector('textarea');
     } else if (hostname.includes('chatgpt.com') || hostname.includes('openai.com')) {
-        // CẬP NHẬT: Tìm ProseMirror editor mới của ChatGPT
         chatInput = document.querySelector('#prompt-textarea') ||
                     document.querySelector('.ProseMirror[contenteditable="true"]') ||
                     document.querySelector('[data-composer-input] [contenteditable="true"]') ||
