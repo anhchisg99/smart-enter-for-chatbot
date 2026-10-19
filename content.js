@@ -25,57 +25,82 @@ styleElement.textContent = `
     }
 
     /* =========================================
-       CSS CHO DEEPSEEK (Phong cách VisionOS / Frosted Glass)
+       CSS CHO DEEPSEEK (Giữ nguyên 100% Height & Width + Center Warm Glow)
        ========================================= */
-    .deepseek--focused {
-        outline: none !important;
-        border: 1px solid rgba(255, 255, 255, 0.16) !important;
-        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.32) !important;
-        
-        background: linear-gradient(
-            180deg, 
-            rgba(12, 12, 14, 0.92) 0%, 
-            rgba(38, 36, 35, 0.82) 55%, 
-            rgba(95, 88, 82, 0.72) 100%
-        ) !important;
-        
-        backdrop-filter: blur(28px) saturate(140%) !important;
-        -webkit-backdrop-filter: blur(28px) saturate(140%) !important;
-        
-        box-shadow: 
-            0 22px 45px -10px rgba(0, 0, 0, 0.65),
-            0 4px 12px rgba(0, 0, 0, 0.4),
-            inset 0 8px 16px -4px rgba(0, 0, 0, 0.8),
-            inset 0 -10px 22px -4px rgba(255, 245, 230, 0.22),
-            inset 0 -1px 1px rgba(255, 255, 255, 0.35),
-            inset 35px 0 35px -20px rgba(255, 235, 200, 0.12) !important;
-            
-        border-radius: 36px !important;
-        transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
-        z-index: 10 !important;
+    .aaff8b8f,
+    ._77cefa5,
+    ._9996a53 {
+        overflow: visible !important;
     }
 
-    .deepseek--focused,
-    .deepseek--focused > div,
-    .deepseek--focused textarea {
+    ._020ab5b.deepseek--focused {
+        position: relative !important;
+        box-sizing: border-box !important;
+        outline: none !important;
+        overflow: visible !important;
+        
+        background: 
+            radial-gradient(ellipse 32% 28% at 50% 0%, rgba(255, 205, 120, 0.25) 0%, transparent 70%),
+            radial-gradient(ellipse 35% 32% at 50% 100%, rgba(255, 190, 100, 0.3) 0%, transparent 70%),
+            linear-gradient(180deg, #fcfcfd 0%, #f2f4f8 100%) !important;
+        
+        box-shadow: 
+            -18px 22px 32px -6px rgba(15, 23, 42, 0.16),
+            -6px 10px 16px -4px rgba(15, 23, 42, 0.10),
+            0 2px 6px rgba(15, 23, 42, 0.05),
+            inset 0 2px 2px rgba(255, 255, 255, 1),
+            inset 0 -2px 3px rgba(180, 190, 205, 0.35),
+            0 0 0 1px rgba(255, 255, 255, 0.95) !important;
+            
+        border-radius: 28px !important;
+        transition: box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                    background 0.35s ease !important;
+        z-index: 2 !important;
+    }
+
+    ._020ab5b.deepseek--focused::before {
+        content: '' !important;
+        position: absolute !important;
+        left: 20% !important;
+        right: 20% !important;
+        top: -18px !important;
+        bottom: -22px !important;
+        background: 
+            radial-gradient(ellipse 50% 18% at 50% 10%, rgba(255, 235, 180, 1) 0%, rgba(255, 160, 35, 0.85) 45%, rgba(255, 130, 10, 0) 80%),
+            radial-gradient(ellipse 55% 22% at 50% 90%, rgba(255, 240, 190, 1) 0%, rgba(255, 145, 20, 0.92) 48%, rgba(255, 110, 0, 0) 82%) !important;
+        filter: blur(10px) !important;
+        z-index: -1 !important;
+        pointer-events: none !important;
+    }
+
+    ._020ab5b.deepseek--focused::after {
+        content: '' !important;
+        position: absolute !important;
+        inset: -1.5px !important;
+        border-radius: 29px !important;
+        padding: 1.5px !important;
+        background: 
+            radial-gradient(ellipse 22% 14% at 50% 0%, #ffffff 0%, #ff9d1a 55%, transparent 100%),
+            radial-gradient(ellipse 25% 16% at 50% 100%, #ffffff 0%, #ff8800 60%, transparent 100%) !important;
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+        -webkit-mask-composite: xor !important;
+        mask-composite: exclude !important;
+        pointer-events: none !important;
+        z-index: 5 !important;
+    }
+
+    ._020ab5b.deepseek--focused ._24fad49,
+    ._020ab5b.deepseek--focused .ec4f5d61,
+    ._020ab5b.deepseek--focused .b13855df,
+    ._020ab5b.deepseek--focused textarea._27c9245 {
+        background: transparent !important;
         background-color: transparent !important;
     }
 
-    .deepseek--focused textarea,
-    .deepseek--focused input,
-    .deepseek--focused [contenteditable="true"] {
-        caret-color: #ffefc2 !important;
-        color: rgba(255, 255, 255, 0.95) !important;
-        text-shadow: 0 0 10px rgba(255, 239, 194, 0.25);
-    }
-
-    .deepseek--blur {
-        outline: none !important;
-        box-shadow: none !important;
-        animation: none !important;
-        border-radius: 36px !important; 
-        transition: all 0.3s ease !important;
+    ._020ab5b.deepseek--blur {
+        box-sizing: border-box !important;
+        border-radius: 28px !important;
+        transition: box-shadow 0.3s ease, background 0.3s ease !important;
     }
 
     /* =========================================
@@ -149,11 +174,10 @@ function updateIndicator() {
         let glowTarget;
 
         if (hostname.includes('deepseek') || activeEl.classList.contains('ds-scroll-area')) {
-            glowTarget = activeEl.closest('._020ab5b');
-            if (!glowTarget) {
-                glowTarget = activeEl.closest('div:has(> .ec4f5d61)') || 
-                             (activeEl.parentElement ? activeEl.parentElement.parentElement : activeEl);
-            }
+            // Chọn đúng ._020ab5b như cấu trúc gốc để giữ nguyên layout
+            glowTarget = activeEl.closest('._020ab5b') || 
+                         activeEl.closest('div:has(> .ec4f5d61)') || 
+                         activeEl.closest('._77cefa5');
             if (glowTarget) {
                 glowTarget.classList.remove('deepseek--blur');
                 glowTarget.classList.add('deepseek--focused');
@@ -193,8 +217,9 @@ function focusMainInput() {
     let chatInput;
 
     if (hostname.includes('deepseek')) {
-        chatInput = document.querySelector('textarea.ds-scroll-area') || 
-                    document.querySelector('textarea[placeholder*="Ask"]') ||
+        chatInput = document.querySelector('textarea._27c9245.ds-scroll-area') ||
+                    document.querySelector('textarea.ds-scroll-area') || 
+                    document.querySelector('textarea[placeholder*="DeepSeek"]') ||
                     document.querySelector('textarea[placeholder*="Message"]') ||
                     document.querySelector('textarea');
     } else if (hostname.includes('chatgpt.com') || hostname.includes('openai.com')) {
