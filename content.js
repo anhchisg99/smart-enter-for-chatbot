@@ -307,60 +307,65 @@ styleElement.textContent = `
     }
 
     /* =========================================
-       CSS CHO CLAUDE (Dark Glass Pill - viên kính tối, viền sáng + vệt cầu vồng kiểu Siri)
+       CSS CHO CLAUDE - LIQUID GLASS (kính trong, nền nhòe, mép dày phản quang)
+       - Light mode (mặc định): kính trong sáng, viền mảnh tối để định hình, chữ tối
+       - Dark mode (.claude-dark): kính khói, viền sáng nổi bật, chữ sáng
        ========================================= */
     .claude-focus-glow {
         position: relative !important;
         z-index: 10 !important;
         overflow: visible !important;
         outline: none !important;
-        color: #f2f2f6 !important;
-        caret-color: #ffffff !important;
-        --cds-text-primary: #f2f2f6;
-        --cds-text-muted: rgba(235, 235, 245, 0.55);
+        color: #14141a !important;
+        caret-color: #14141a !important;
+        --cds-text-primary: #14141a;
+        --cds-text-muted: rgba(20, 20, 30, 0.55);
 
-        /* Thân kính đen trong + vệt cầu vồng mờ + ánh sáng trắng ở đáy */
+        /* Thân kính: gần như trong suốt, sáng ở hai góc chéo như vệt phản chiếu */
         background:
-            radial-gradient(ellipse 38% 5% at 62% 80%, rgba(110, 150, 255, 0.55) 0%, transparent 100%),
-            radial-gradient(ellipse 34% 6% at 42% 84%, rgba(255, 170, 120, 0.5) 0%, transparent 100%),
-            radial-gradient(ellipse 24% 5% at 76% 78%, rgba(200, 120, 255, 0.45) 0%, transparent 100%),
-            radial-gradient(ellipse 70% 40% at 50% 112%, rgba(255, 255, 255, 0.22) 0%, transparent 100%),
-            linear-gradient(180deg, #050507 0%, #0b0b10 70%, #14141a 100%) !important;
+            linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.1) 38%, rgba(255, 255, 255, 0.1) 62%, rgba(255, 255, 255, 0.42) 100%),
+            rgba(205, 220, 240, 0.2) !important;
+        /* Nền phía sau nhòe + rực màu hơn như tấm kính mờ trong ảnh */
+        -webkit-backdrop-filter: blur(16px) saturate(180%) brightness(1.06) contrast(1.03) !important;
+        backdrop-filter: blur(16px) saturate(180%) brightness(1.06) contrast(1.03) !important;
 
         box-shadow:
-            /* viền đáy trắng sáng */
-            inset 0 -1px 1px rgba(255, 255, 255, 0.6),
-            inset 0 -12px 26px -12px rgba(255, 255, 255, 0.2),
-            /* mép trái ấm, mép phải xanh */
-            inset 1px 0 1px rgba(255, 215, 185, 0.4),
-            inset -1px 0 1px rgba(120, 165, 255, 0.55),
-            0 0 0 1px rgba(255, 255, 255, 0.06),
-            /* quầng sáng xanh + bóng đổ */
-            0 8px 28px -6px rgba(120, 150, 255, 0.3),
-            0 26px 50px -14px rgba(0, 0, 0, 0.55) !important;
+            /* mép dày của kính: viền sáng + ánh sáng tụ ở rìa (giả khúc xạ) */
+            inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+            inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+            inset 0 -1.5px 2px rgba(255, 255, 255, 0.7),
+            inset 0 0 18px 2px rgba(255, 255, 255, 0.42),
+            /* chiều sâu: tối nhẹ phía trong đáy */
+            inset 0 -12px 22px -12px rgba(90, 125, 185, 0.28),
+            /* viền ngoài mảnh + bóng đổ mềm */
+            0 0 0 0.5px rgba(30, 45, 80, 0.2),
+            0 10px 20px -6px rgba(25, 40, 80, 0.22),
+            0 28px 56px -14px rgba(25, 40, 80, 0.4),
+            0 3px 8px rgba(25, 40, 80, 0.1) !important;
 
+        /* Nổi lên khi focus */
+        transform: translateY(-4px) !important;
         transition:
-            box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-            background 0.35s ease !important;
+            box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+            background 0.4s ease,
+            transform 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
 
-    /* Viền ánh sáng: mờ ở đỉnh, xanh bên phải, trắng sáng ở đáy/trái */
+    /* Vành phản quang (specular rim): sáng ở góc trên-trái và dưới-phải */
     .claude-focus-glow::after {
         content: '' !important;
         position: absolute !important;
         inset: 0 !important;
         border-radius: inherit !important;
-        padding: 1.5px !important;
-        background: conic-gradient(
-            from 0deg at 50% 50%,
-            rgba(255, 255, 255, 0.12) 0deg,
-            rgba(110, 160, 255, 0.9) 70deg,
-            rgba(150, 150, 255, 0.4) 110deg,
-            rgba(255, 255, 255, 0.9) 160deg,
-            rgba(255, 255, 255, 0.95) 200deg,
-            rgba(255, 215, 185, 0.8) 250deg,
-            rgba(255, 255, 255, 0.2) 300deg,
-            rgba(255, 255, 255, 0.12) 360deg
+        padding: 2px !important;
+        background: linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 1) 0%,
+            rgba(255, 255, 255, 0.35) 22%,
+            rgba(255, 255, 255, 0.05) 45%,
+            rgba(255, 255, 255, 0.05) 58%,
+            rgba(255, 255, 255, 0.4) 78%,
+            rgba(255, 255, 255, 1) 100%
         ) !important;
         -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
         -webkit-mask-composite: xor !important;
@@ -369,8 +374,91 @@ styleElement.textContent = `
         z-index: 5 !important;
     }
 
+    /* Vệt phản chiếu chéo trên mặt kính (sheen) */
+    .claude-focus-glow::before {
+        content: '' !important;
+        position: absolute !important;
+        inset: 0 !important;
+        border-radius: inherit !important;
+        background: linear-gradient(
+            112deg,
+            transparent 0%,
+            transparent 30%,
+            rgba(255, 255, 255, 0.28) 44%,
+            rgba(255, 255, 255, 0.06) 52%,
+            transparent 62%
+        ) !important;
+        z-index: -1 !important;
+        pointer-events: none !important;
+    }
+
     .claude-focus-glow [data-composer-placeholder] {
+        color: rgba(20, 20, 30, 0.5) !important;
+    }
+
+    /* ---- DARK MODE ---- */
+    .claude-focus-glow.claude-dark {
+        color: #f4f4f8 !important;
+        caret-color: #ffffff !important;
+        --cds-text-primary: #f4f4f8;
+        --cds-text-muted: rgba(235, 235, 245, 0.55);
+
+        background:
+            linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(255, 255, 255, 0.04) 62%, rgba(255, 255, 255, 0.14) 100%),
+            rgba(30, 34, 46, 0.35) !important;
+
+        box-shadow:
+            inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+            inset 0 1.5px 2px rgba(255, 255, 255, 0.6),
+            inset 0 -1.5px 2px rgba(255, 255, 255, 0.35),
+            inset 0 0 18px 2px rgba(255, 255, 255, 0.08),
+            inset 0 -12px 22px -12px rgba(120, 155, 235, 0.3),
+            0 0 0 0.5px rgba(255, 255, 255, 0.16),
+            0 12px 24px -8px rgba(0, 0, 0, 0.6),
+            0 32px 64px -16px rgba(0, 0, 0, 0.85),
+            0 0 28px -8px rgba(130, 165, 255, 0.25) !important;
+    }
+
+    .claude-focus-glow.claude-dark::after {
+        background: linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.9) 0%,
+            rgba(255, 255, 255, 0.25) 22%,
+            rgba(255, 255, 255, 0.03) 45%,
+            rgba(255, 255, 255, 0.03) 58%,
+            rgba(255, 255, 255, 0.3) 78%,
+            rgba(255, 255, 255, 0.85) 100%
+        ) !important;
+    }
+
+    .claude-focus-glow.claude-dark::before {
+        background: linear-gradient(
+            112deg,
+            transparent 0%,
+            transparent 30%,
+            rgba(255, 255, 255, 0.12) 44%,
+            rgba(255, 255, 255, 0.03) 52%,
+            transparent 62%
+        ) !important;
+    }
+
+    .claude-focus-glow.claude-dark [data-composer-placeholder] {
         color: rgba(235, 235, 245, 0.5) !important;
+    }
+
+    /* ---- Claude Code (claude.ai/code): composer nằm trong dock có nền đặc & có thể cắt bóng ----
+       Khi input focus: bỏ nền đặc phía sau thẻ để thấy kính trong + cho phép bóng đổ tràn ra ngoài */
+    [data-cds="ChatComposerDock"]:has(.claude-focus-glow),
+    fieldset[data-perf-region="composer"]:has(.claude-focus-glow),
+    [data-cds="ChatComposer"]:has(.claude-focus-glow),
+    [data-composer-card-holder]:has(.claude-focus-glow) {
+        overflow: visible !important;
+    }
+
+    [data-cds="ChatComposer"]:has(.claude-focus-glow),
+    [data-composer-card-holder]:has(.claude-focus-glow) {
+        background: transparent !important;
+        background-color: transparent !important;
     }
 `;
 document.head.appendChild(styleElement);
@@ -396,7 +484,8 @@ function isDarkMode() {
     const hint = [
         root.className, body && body.className,
         root.getAttribute('data-theme'), body && body.getAttribute('data-theme'),
-        root.getAttribute('data-color-scheme')
+        root.getAttribute('data-color-scheme'), root.getAttribute('data-mode'),
+        body && body.getAttribute('data-mode')
     ].join(' ').toLowerCase();
     if (/\bdark(-theme|-mode)?\b/.test(hint)) return true;
     if (/\blight(-theme|-mode)?\b/.test(hint)) return false;
@@ -415,7 +504,7 @@ function updateIndicator() {
             'custom-gemini-glow', 'custom-gemini-glow-radius',
             'deepseek--focused', 'deepseek--blur',
             'chatgpt-focus-glow',
-            'claude-focus-glow', 'gemini-dark'
+            'claude-focus-glow', 'claude-dark', 'gemini-dark'
         );
         
         if (window.location.hostname.includes('deepseek')) {
@@ -454,6 +543,7 @@ function updateIndicator() {
                          activeEl.closest('[data-cds="ChatComposerEditor"]')?.parentElement;
             if (glowTarget) {
                 glowTarget.classList.add('claude-focus-glow');
+                glowTarget.classList.toggle('claude-dark', isDarkMode());
             }
         }
         else {
@@ -475,9 +565,9 @@ function updateIndicator() {
 
 // Cập nhật ngay khi người dùng đổi theme (Gemini đổi class/attr trên <html>/<body>)
 const themeObserver = new MutationObserver(() => updateIndicator());
-themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-color-scheme'] });
+themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-color-scheme', 'data-mode'] });
 document.addEventListener('DOMContentLoaded', () => {
-    if (document.body) themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+    if (document.body) themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-mode'] });
 });
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => updateIndicator());
 

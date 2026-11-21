@@ -33,16 +33,19 @@ Extension Chrome (Manifest V3) giúp quản lý phím Enter và tự động unf
   - Thêm `claude-focus-glow` vào danh sách class được gỡ khi mất focus.
   - Thêm nhánh `claude.ai` trong `focusMainInput` (selector `[data-testid="chat-input"]`, fallback `div[contenteditable="true"][role="textbox"]`).
 
-### Style focus của Claude: Dark Glass Pill
+### Style focus của Claude: Liquid Glass (light/dark)
 
-Áp dụng cho `.claude-focus-glow`:
+Áp dụng cho `.claude-focus-glow`; class `claude-dark` được bật theo `isDarkMode()`. Mô phỏng kính trong của Apple: thân gần như trong suốt, nền phía sau nhòe, mép dày phản quang.
 
-- **Thân kính**: nền gần đen (`#050507` → `#14141a`), ánh sáng trắng mờ ở đáy.
-- **Vệt cầu vồng**: ba gradient xanh, cam, tím mờ ở khoảng 78–84% chiều cao (để không đè lên chữ đang gõ). Muốn đưa lên giữa khung thì sửa các giá trị `at X% Y%`.
-- **Viền sáng** (`::after`): `conic-gradient` mờ ở đỉnh, xanh bên phải, trắng sáng ở đáy và trái, hơi ấm ở mép trái.
-- **Quầng sáng**: bóng đổ xanh nhạt và bóng tối phía dưới.
-- **Chữ và icon**: ghi đè `--cds-text-primary`, `--cds-text-muted`, `color` và `caret-color` sang màu sáng.
-- Style này luôn tối, kể cả khi Claude đang ở giao diện sáng.
+- **Thân kính**: gradient trắng trong suốt sáng ở hai góc chéo + `backdrop-filter: blur(16px) saturate(180%)`.
+- **Mép dày**: `box-shadow` inset (viền sáng, ánh sáng tụ ở rìa, tối nhẹ ở đáy) giả hiệu ứng khúc xạ.
+- **Vành phản quang** (`::after`): sáng ở góc trên-trái và dưới-phải, trong ở giữa.
+- **Vệt phản chiếu chéo** (`::before`): sheen mờ trên mặt kính.
+- **Light mode**: kính trong sáng, thêm viền mảnh tối để định hình trên nền sáng, chữ/icon/con trỏ `#14141a`.
+- **Dark mode**: kính khói (`rgba(30,34,46,.35)`), viền sáng nổi bật, quầng sáng xanh nhẹ, chữ/icon `#f4f4f8`.
+- **Nổi lên khi focus**: `transform: translateY(-4px)` + bóng đổ nhiều lớp mạnh hơn, có transition mượt.
+- **Claude Code (claude.ai/code)**: cùng selector `composer-card`. Khi focus, các thẻ cha (`ChatComposerDock`, `fieldset[data-perf-region="composer"]`, `ChatComposer`, `data-composer-card-holder`) được đặt `overflow: visible` để bóng không bị cắt; `ChatComposer` và `card-holder` bỏ nền đặc `bg-ground` để thấy nền nhòe qua kính (qua `:has(.claude-focus-glow)`).
+- Nhận diện theme dùng `isDarkMode()` (có đọc thêm `data-mode`).
 
 ### Gemini: tương phản light/dark mode
 
