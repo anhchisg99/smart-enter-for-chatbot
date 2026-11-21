@@ -1,15 +1,16 @@
 {
   "manifest_version": 3,
-  "name": "Smart Enter cho ChatGPT & Gemini",
+  "name": "Smart Enter cho ChatGPT, Gemini, DeepSeek & Claude",
   "version": "1.1",
-  "description": "Quản lý phím Enter và tự động unfocus input khi chuyển tab/ứng dụng (Chỉ dùng cho ChatGPT và Gemini).",
+  "description": "Quản lý phím Enter và tự động unfocus input khi chuyển tab/ứng dụng (ChatGPT, Gemini, DeepSeek, Claude).",
   "content_scripts": [
     {
       "matches": [
         "*://chatgpt.com/*",
         "*://chat.openai.com/*",
         "*://gemini.google.com/*",
-        "*://chat.deepseek.com/*"
+        "*://chat.deepseek.com/*",
+        "*://claude.ai/*"
       ],
       "js": ["content.js"]
     }

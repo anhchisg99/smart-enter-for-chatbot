@@ -110,34 +110,73 @@ styleElement.textContent = `
         pointer-events: none !important;
     }
 
-    /* Giữ nguyên tông Xanh Continue nổi bật ngay cả khi bật Dark Mode, chỉ tinh chỉnh nhẹ độ tương phản chữ & bóng */
-    body.dark-theme .text-input-field.custom-gemini-glow,
-    [data-theme="dark"] .text-input-field.custom-gemini-glow,
-    html.dark .text-input-field.custom-gemini-glow {
-        box-shadow: 
-            inset 0 2.5px 2px -0.5px rgba(255, 255, 255, 0.95),
-            inset 0 8px 14px -2px rgba(235, 244, 255, 0.7),
-            inset 0 -5px 4px -1px rgba(185, 208, 242, 0.8),
-            inset 0 -12px 16px -4px rgba(75, 110, 168, 0.6),
-            inset 6px 0 10px -2px rgba(210, 228, 252, 0.6),
-            inset -6px 0 10px -2px rgba(225, 238, 255, 0.75),
-            0 0 0 1px rgba(155, 185, 230, 0.55),
-            0 7px 0 -1px rgba(120, 152, 200, 0.45),
-            0 18px 32px -4px rgba(0, 0, 0, 0.6),
-            0 8px 20px -2px rgba(90, 135, 205, 0.35) !important;
-    }
-
-    /* Chỉnh màu chữ và icon bên trong sang tông đen/xanh đen đậm giống chữ "Continue" để đọc rõ trên nền xanh sáng */
+    /* ---- LIGHT MODE: chữ/icon đen xanh đậm để đọc rõ trên nền kính xanh sáng ---- */
     .text-input-field.custom-gemini-glow .ql-editor,
     .text-input-field.custom-gemini-glow .ql-editor p,
     .text-input-field.custom-gemini-glow .picker-primary-text,
     .text-input-field.custom-gemini-glow .picker-secondary-text,
     .text-input-field.custom-gemini-glow mat-icon {
         color: #0b111e !important;
+        caret-color: #0b111e !important;
     }
 
     .text-input-field.custom-gemini-glow .ql-editor.ql-blank::before {
-        color: rgba(15, 23, 42, 0.55) !important;
+        color: rgba(15, 23, 42, 0.6) !important;
+    }
+
+    /* ---- DARK MODE: kính xanh navy tối, viền sáng xanh băng, chữ/icon sáng ---- */
+    .text-input-field.custom-gemini-glow.gemini-dark {
+        background:
+            radial-gradient(ellipse 32% 45% at 86% 18%, rgba(150, 190, 255, 0.28) 0%, rgba(150, 190, 255, 0) 70%),
+            radial-gradient(ellipse 75% 35% at 50% 6%, rgba(130, 170, 240, 0.25) 0%, rgba(130, 170, 240, 0) 75%),
+            radial-gradient(ellipse 85% 55% at 50% 100%, rgba(60, 100, 190, 0.45) 0%, transparent 75%),
+            linear-gradient(180deg, rgba(34, 50, 82, 0.92) 0%, rgba(20, 32, 58, 0.95) 58%, rgba(13, 22, 44, 0.97) 100%) !important;
+
+        box-shadow:
+            inset 0 2px 2px -0.5px rgba(200, 222, 255, 0.7),
+            inset 0 8px 14px -2px rgba(120, 165, 245, 0.22),
+            inset 0 -5px 4px -1px rgba(110, 150, 225, 0.45),
+            inset 0 -12px 16px -4px rgba(8, 14, 32, 0.7),
+            inset 6px 0 10px -2px rgba(110, 150, 225, 0.2),
+            inset -6px 0 10px -2px rgba(130, 170, 240, 0.25),
+            0 0 0 1px rgba(120, 160, 235, 0.6),
+            0 7px 0 -1px rgba(40, 62, 108, 0.7),
+            0 0 26px 2px rgba(90, 140, 255, 0.3),
+            0 18px 32px -4px rgba(0, 0, 0, 0.65),
+            0 4px 8px -2px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    .text-input-field.custom-gemini-glow.gemini-dark::after {
+        background: linear-gradient(
+            168deg,
+            rgba(205, 225, 255, 0.85) 0%,
+            rgba(160, 195, 250, 0.5) 32%,
+            rgba(90, 130, 210, 0.2) 60%,
+            rgba(140, 180, 245, 0.55) 100%
+        ) !important;
+    }
+
+    .text-input-field.custom-gemini-glow.gemini-dark::before {
+        background: linear-gradient(
+            180deg,
+            rgba(40, 66, 120, 0.55) 0%,
+            rgba(28, 48, 92, 0.75) 65%,
+            rgba(18, 32, 66, 0.5) 100%
+        ) !important;
+        box-shadow: inset 0 -2px 4px rgba(140, 180, 255, 0.25) !important;
+    }
+
+    .text-input-field.custom-gemini-glow.gemini-dark .ql-editor,
+    .text-input-field.custom-gemini-glow.gemini-dark .ql-editor p,
+    .text-input-field.custom-gemini-glow.gemini-dark .picker-primary-text,
+    .text-input-field.custom-gemini-glow.gemini-dark .picker-secondary-text,
+    .text-input-field.custom-gemini-glow.gemini-dark mat-icon {
+        color: #eaf1ff !important;
+        caret-color: #ffffff !important;
+    }
+
+    .text-input-field.custom-gemini-glow.gemini-dark .ql-editor.ql-blank::before {
+        color: rgba(210, 225, 255, 0.55) !important;
     }
 
     /* Làm trong suốt toàn bộ các thẻ con bên trong .text-input-field để lộ hoàn toàn bề mặt viên thuốc xanh */
@@ -266,6 +305,73 @@ styleElement.textContent = `
         z-index: -1;
         pointer-events: none;
     }
+
+    /* =========================================
+       CSS CHO CLAUDE (Dark Glass Pill - viên kính tối, viền sáng + vệt cầu vồng kiểu Siri)
+       ========================================= */
+    .claude-focus-glow {
+        position: relative !important;
+        z-index: 10 !important;
+        overflow: visible !important;
+        outline: none !important;
+        color: #f2f2f6 !important;
+        caret-color: #ffffff !important;
+        --cds-text-primary: #f2f2f6;
+        --cds-text-muted: rgba(235, 235, 245, 0.55);
+
+        /* Thân kính đen trong + vệt cầu vồng mờ + ánh sáng trắng ở đáy */
+        background:
+            radial-gradient(ellipse 38% 5% at 62% 80%, rgba(110, 150, 255, 0.55) 0%, transparent 100%),
+            radial-gradient(ellipse 34% 6% at 42% 84%, rgba(255, 170, 120, 0.5) 0%, transparent 100%),
+            radial-gradient(ellipse 24% 5% at 76% 78%, rgba(200, 120, 255, 0.45) 0%, transparent 100%),
+            radial-gradient(ellipse 70% 40% at 50% 112%, rgba(255, 255, 255, 0.22) 0%, transparent 100%),
+            linear-gradient(180deg, #050507 0%, #0b0b10 70%, #14141a 100%) !important;
+
+        box-shadow:
+            /* viền đáy trắng sáng */
+            inset 0 -1px 1px rgba(255, 255, 255, 0.6),
+            inset 0 -12px 26px -12px rgba(255, 255, 255, 0.2),
+            /* mép trái ấm, mép phải xanh */
+            inset 1px 0 1px rgba(255, 215, 185, 0.4),
+            inset -1px 0 1px rgba(120, 165, 255, 0.55),
+            0 0 0 1px rgba(255, 255, 255, 0.06),
+            /* quầng sáng xanh + bóng đổ */
+            0 8px 28px -6px rgba(120, 150, 255, 0.3),
+            0 26px 50px -14px rgba(0, 0, 0, 0.55) !important;
+
+        transition:
+            box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+            background 0.35s ease !important;
+    }
+
+    /* Viền ánh sáng: mờ ở đỉnh, xanh bên phải, trắng sáng ở đáy/trái */
+    .claude-focus-glow::after {
+        content: '' !important;
+        position: absolute !important;
+        inset: 0 !important;
+        border-radius: inherit !important;
+        padding: 1.5px !important;
+        background: conic-gradient(
+            from 0deg at 50% 50%,
+            rgba(255, 255, 255, 0.12) 0deg,
+            rgba(110, 160, 255, 0.9) 70deg,
+            rgba(150, 150, 255, 0.4) 110deg,
+            rgba(255, 255, 255, 0.9) 160deg,
+            rgba(255, 255, 255, 0.95) 200deg,
+            rgba(255, 215, 185, 0.8) 250deg,
+            rgba(255, 255, 255, 0.2) 300deg,
+            rgba(255, 255, 255, 0.12) 360deg
+        ) !important;
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+        -webkit-mask-composite: xor !important;
+        mask-composite: exclude !important;
+        pointer-events: none !important;
+        z-index: 5 !important;
+    }
+
+    .claude-focus-glow [data-composer-placeholder] {
+        color: rgba(235, 235, 245, 0.5) !important;
+    }
 `;
 document.head.appendChild(styleElement);
 
@@ -283,12 +389,33 @@ function isInputFocused() {
     return isInputOrTextarea || isContentEditable;
 }
 
+// Nhận diện light/dark mode của trang (class/attr theme -> độ sáng nền body -> prefers-color-scheme)
+function isDarkMode() {
+    const root = document.documentElement;
+    const body = document.body;
+    const hint = [
+        root.className, body && body.className,
+        root.getAttribute('data-theme'), body && body.getAttribute('data-theme'),
+        root.getAttribute('data-color-scheme')
+    ].join(' ').toLowerCase();
+    if (/\bdark(-theme|-mode)?\b/.test(hint)) return true;
+    if (/\blight(-theme|-mode)?\b/.test(hint)) return false;
+
+    const rgb = body && getComputedStyle(body).backgroundColor.match(/[\d.]+/g);
+    if (rgb && rgb.length >= 3 && !(rgb.length === 4 && parseFloat(rgb[3]) === 0)) {
+        const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+        return lum < 0.5;
+    }
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
 function updateIndicator() {
     if (currentFocusedContainer) {
         currentFocusedContainer.classList.remove(
             'custom-gemini-glow', 'custom-gemini-glow-radius',
             'deepseek--focused', 'deepseek--blur',
-            'chatgpt-focus-glow' 
+            'chatgpt-focus-glow',
+            'claude-focus-glow', 'gemini-dark'
         );
         
         if (window.location.hostname.includes('deepseek')) {
@@ -321,6 +448,14 @@ function updateIndicator() {
                 glowTarget.classList.add('chatgpt-focus-glow');
             }
         } 
+        else if (hostname.includes('claude.ai')) {
+            // Composer của Claude: thẻ bao ngoài có data-cds-part="composer-card"
+            glowTarget = activeEl.closest('[data-cds-part="composer-card"]') ||
+                         activeEl.closest('[data-cds="ChatComposerEditor"]')?.parentElement;
+            if (glowTarget) {
+                glowTarget.classList.add('claude-focus-glow');
+            }
+        }
         else {
             // Bắt chính xác thẻ .text-input-field.simplified-input-area trong cấu trúc DOM của Gemini
             glowTarget = activeEl.closest('.text-input-field.simplified-input-area') || 
@@ -330,12 +465,21 @@ function updateIndicator() {
                          activeEl;
             if (glowTarget) {
                 glowTarget.classList.add('custom-gemini-glow');
+                glowTarget.classList.toggle('gemini-dark', isDarkMode());
             }
         }
         
         currentFocusedContainer = glowTarget;
     }
 }
+
+// Cập nhật ngay khi người dùng đổi theme (Gemini đổi class/attr trên <html>/<body>)
+const themeObserver = new MutationObserver(() => updateIndicator());
+themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-color-scheme'] });
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.body) themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => updateIndicator());
 
 document.addEventListener('focusin', updateIndicator);
 document.addEventListener('focusout', updateIndicator);
@@ -359,6 +503,9 @@ function focusMainInput() {
         chatInput = document.querySelector('#prompt-textarea') ||
                     document.querySelector('.ProseMirror[contenteditable="true"]') ||
                     document.querySelector('[data-composer-input] [contenteditable="true"]') ||
+                    document.querySelector('div[contenteditable="true"][role="textbox"]');
+    } else if (hostname.includes('claude.ai')) {
+        chatInput = document.querySelector('[data-testid="chat-input"]') ||
                     document.querySelector('div[contenteditable="true"][role="textbox"]');
     } else {
         chatInput = document.querySelector('.ql-editor.textarea[contenteditable="true"]') ||
